@@ -1,0 +1,290 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500&display=swap');
+
+@import "tailwindcss";
+
+/* ─── VOID UI Design System — Light/Dark ─────────────────────────────────── */
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Accent */
+  --color-accent-blue: #3B82F6;
+  --color-accent-green: #22C55E;
+  --color-accent-amber: #F59E0B;
+  --color-accent-red: #EF4444;
+  --color-accent-purple: #A855F7;
+
+  /* Dark (default) */
+  --color-void-black: #000000;
+  --color-void-surface: #0A0A0A;
+  --color-void-elevated: #111111;
+  --color-void-card: #161616;
+  --color-void-hover: #1C1C1C;
+
+  --color-void-border: rgba(255,255,255,0.08);
+  --color-void-border-hover: rgba(255,255,255,0.16);
+  --color-void-border-accent: rgba(255,255,255,0.3);
+
+  --color-void-text: #FFFFFF;
+  --color-void-text-secondary: #888888;
+  --color-void-text-muted: #444444;
+}
+
+/* ─── Light mode overrides ──────────────────────────────────────────────── */
+
+html.light {
+  --color-void-black: #F5F5F5;
+  --color-void-surface: #EBEBEB;
+  --color-void-elevated: #FFFFFF;
+  --color-void-card: #FFFFFF;
+  --color-void-hover: #E8E8E8;
+
+  --color-void-border: rgba(0,0,0,0.1);
+  --color-void-border-hover: rgba(0,0,0,0.18);
+  --color-void-border-accent: rgba(0,0,0,0.3);
+
+  --color-void-text: #0A0A0A;
+  --color-void-text-secondary: #555555;
+  --color-void-text-muted: #999999;
+}
+
+@layer base {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  body {
+    background-color: var(--color-void-black);
+    color: var(--color-void-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  /* Void select/dropdown styling */
+  select {
+    background-color: var(--color-void-elevated);
+    color: var(--color-void-text);
+  }
+  select option {
+    background-color: var(--color-void-elevated);
+    color: var(--color-void-text);
+  }
+
+  ::selection {
+    background: var(--color-accent-blue);
+    color: white;
+  }
+}
+
+@layer utilities {
+  /* Glass Panels */
+  .void-glass {
+    background: rgba(255,255,255,0.03);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--color-void-border);
+  }
+  html.light .void-glass {
+    background: rgba(255,255,255,0.7);
+  }
+
+  .void-card {
+    background-color: var(--color-void-card);
+    border: 1px solid var(--color-void-border);
+    border-radius: 12px;
+    transition: all 0.2s ease;
+  }
+  .void-card:hover {
+    border-color: var(--color-void-border-hover);
+    background-color: var(--color-void-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+
+  .void-input {
+    background: transparent;
+    border: 1px solid var(--color-void-border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: var(--color-void-text);
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s ease;
+  }
+  .void-input:focus {
+    border-color: var(--color-accent-blue);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+  }
+  .void-input::placeholder {
+    color: var(--color-void-text-muted);
+  }
+
+  .void-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 16px;
+    background: transparent;
+    border: 1px solid var(--color-void-border);
+    border-radius: 8px;
+    color: var(--color-void-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .void-button:hover {
+    border-color: var(--color-void-border-hover);
+    color: var(--color-void-text);
+    background: rgba(255,255,255,0.03);
+    transform: translateY(-1px);
+  }
+  .void-button:active {
+    transform: translateY(0) scale(0.97);
+  }
+  .void-button-primary {
+    background: var(--color-void-text);
+    color: var(--color-void-black);
+    border-color: var(--color-void-text);
+  }
+  .void-button-primary:hover {
+    background: rgba(255,255,255,0.9);
+    color: var(--color-void-black);
+  }
+  .void-button-accent {
+    background: var(--color-accent-blue);
+    color: white;
+    border-color: var(--color-accent-blue);
+  }
+  .void-button-accent:hover {
+    background: #2563EB;
+    box-shadow: 0 0 20px rgba(59,130,246,0.3);
+  }
+  .void-button-danger {
+    border-color: var(--color-accent-red);
+    color: var(--color-accent-red);
+  }
+  .void-button-danger:hover {
+    background: rgba(239,68,68,0.1);
+  }
+
+  html.light .void-button:hover {
+    background: rgba(0,0,0,0.04);
+  }
+
+  /* Labels & Meta */
+  .void-label {
+    font-size: 11px;
+    font-weight: 400;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--color-void-text-muted);
+    font-family: var(--font-mono);
+  }
+
+  .void-meta {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--color-void-text-secondary);
+  }
+
+  /* Timecode */
+  .void-timecode {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--color-void-text-secondary);
+  }
+
+  /* Badge / Pill */
+  .void-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-family: var(--font-mono);
+    transition: all 0.15s ease;
+  }
+
+  /* Glow effects */
+  .glow-blue { box-shadow: 0 0 20px rgba(59,130,246,0.15); }
+  .glow-green { box-shadow: 0 0 20px rgba(34,197,94,0.15); }
+  .glow-amber { box-shadow: 0 0 20px rgba(245,158,11,0.15); }
+  .glow-red { box-shadow: 0 0 20px rgba(239,68,68,0.15); }
+  .glow-purple { box-shadow: 0 0 20px rgba(168,85,247,0.15); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(255,255,255,0.2);
+  }
+  html.light ::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.15);
+  }
+  html.light ::-webkit-scrollbar-thumb:hover {
+    background: rgba(0,0,0,0.25);
+  }
+
+  /* Focus ring */
+  .void-focus-ring:focus-visible {
+    outline: 2px solid var(--color-accent-blue);
+    outline-offset: 2px;
+  }
+
+  /* Aspect ratio CSS helpers */
+  .aspect-ratio-16-9 { aspect-ratio: 16/9; }
+  .aspect-ratio-235-1 { aspect-ratio: 2.35/1; }
+  .aspect-ratio-239-1 { aspect-ratio: 2.39/1; }
+  .aspect-ratio-185-1 { aspect-ratio: 1.85/1; }
+  .aspect-ratio-1-1 { aspect-ratio: 1/1; }
+  .aspect-ratio-4-3 { aspect-ratio: 4/3; }
+  .aspect-ratio-9-16 { aspect-ratio: 9/16; }
+
+  /* Theme toggle animation */
+  .theme-switch {
+    width: 44px;
+    height: 24px;
+    border-radius: 12px;
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    border: 1px solid var(--color-void-border);
+    background: var(--color-void-elevated);
+  }
+  .theme-switch-knob {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    position: absolute;
+    top: 2px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background: var(--color-void-text);
+  }
+}
