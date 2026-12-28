@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/db';
-import type { Project, Shot, Version, Asset } from '../types';
+import type { Project, Shot, Version, Asset, Media } from '../types';
+import { withMedia } from '../utils/media';
 import { DEFAULT_PROJECT_SETTINGS, DEFAULT_SHOT } from '../types';
 import { toFrames } from '../utils/frames';
 
@@ -27,6 +28,7 @@ interface ProjectStore {
   loadShots: (projectId: string) => Promise<void>;
   addShot: (projectId: string, data?: Partial<Shot>) => Promise<string>;
   updateShot: (shotId: string, updates: Partial<Shot>) => Promise<void>;
+  addMedia: (shotId: string, items: Media[]) => Promise<void>;
   deleteShot: (shotId: string) => Promise<void>;
   duplicateShot: (shotId: string) => Promise<string>;
   reorderShots: (projectId: string, startIndex: number, endIndex: number) => Promise<void>;
@@ -180,6 +182,12 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
     set((s) => ({
       shots: s.shots.map((sh) => (sh.id === shotId ? { ...sh, ...patched } : sh)),
     }));
+  },
+
+  addMedia: async (shotId, items) => {
+    // The shot as it is now, not as it was when the file window opened.
+    const shot = get().shots.find((s) => s.id === shotId);
+    if (shot) await get().updateShot(shotId, withMedia(shot, items));
   },
 
   deleteShot: async (shotId) => {
