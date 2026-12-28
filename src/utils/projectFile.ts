@@ -1,6 +1,7 @@
 import { v4 as uuidv4 } from 'uuid';
 import { DEFAULT_PROJECT_SETTINGS, DEFAULT_SHOT } from '../types';
 import type { Media, Project, Shot } from '../types';
+import { toFrames } from './frames';
 
 type Json = Record<string, unknown>;
 
@@ -55,7 +56,7 @@ export const parseProjectFile = (text: string): { project: Project; shots: Shot[
       ...shot,
       projectId: project.id,
       duration,
-      durationFrames: Math.round(duration * project.fps),
+      durationFrames: toFrames(duration, project.fps),
       tags: shot.tags.filter((t) => typeof t === 'string'),
       media: shot.media.filter((m): m is Media => isObject(m) && typeof m.data === 'string'),
     };
