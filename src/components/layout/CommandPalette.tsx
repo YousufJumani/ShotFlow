@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { motion } from 'framer-motion';
+import { toast } from 'sonner';
 import {
   Search, Plus, Play, FileJson, FileText, Image as ImageIcon,
   Table, Film, ArrowRight
@@ -52,7 +53,11 @@ const Palette = () => {
       items.push({
         id: 'present', label: 'Enter Presentation Mode', category: 'Actions',
         icon: <Play size={14} />,
-        action: () => { setPresentationMode(true); setCommandPalette(false); },
+        action: () => {
+          if (projectShots.length > 0) setPresentationMode(true);
+          else toast.error('Add shots before presenting');
+          setCommandPalette(false);
+        },
         shortcut: '⌘P',
       });
     }
