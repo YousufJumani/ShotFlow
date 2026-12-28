@@ -11,6 +11,8 @@ import { STATUS_COLORS, PRIORITY_COLORS } from '../../types';
 import { useProjectStore } from '../../store/projectStore';
 import { playSound } from '../../utils/sound';
 import { cn } from '../../utils/cn';
+import { readMediaFiles } from '../../utils/media';
+import { toast } from 'sonner';
 
 const SHOT_TYPES: ShotType[] = [
   "Extreme Wide", "Wide", "Medium Wide", "Medium",
@@ -52,7 +54,7 @@ interface ShotCardProps {
 }
 
 export const ShotCard = memo(({ shot, isSelected, onOpen, aspectRatio = '16:9' }: ShotCardProps) => {
-  const { updateShot, deleteShot, duplicateShot } = useProjectStore();
+  const { updateShot, addMedia, deleteShot, duplicateShot } = useProjectStore();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isExpanded, setIsExpanded] = useState(false);
 
@@ -70,36 +72,18 @@ export const ShotCard = memo(({ shot, isSelected, onOpen, aspectRatio = '16:9' }
     transition,
   };
 
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-    
-    Array.from(files).forEach((file) => {
-      const reader = new FileReader();
-      reader.onload = (event) => {
-        const base64 = event.target?.result as string;
-        const isVideo = file.type.startsWith('video/');
-        const mediaItem = {
-          id: crypto.randomUUID(),
-          type: isVideo ? 'video' as const : 'image' as const,
-          name: file.name,
-          size: file.size,
-          data: base64,
-          thumbnail: isVideo ? '' : base64,
-          width: 0,
-          height: 0,
-          order: shot.media.length,
-          tags: [],
-          metadata: {},
-        };
-        updateShot(shot.id, {
-          media: [...shot.media, mediaItem],
-          thumbnail: shot.thumbnail || (isVideo ? null : base64),
-        });
-        playSound('upload');
-      };
-      reader.readAsDataURL(file);
-    });
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const files = Array.from(input.files ?? []);
+    input.value = ''; // so that the same file can be chosen again
+    if (files.length === 0) return;
+    try {
+      await addMedia(shot.id, await readMediaFiles(files));
+      playSound('upload');
+    } catch (err) {
+      console.error(err);
+      toast.error('Could not read the file');
+    }
   };
 
   const handleDelete = () => {

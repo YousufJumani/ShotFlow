@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_SHOT } from '../types';
-import type { Shot } from '../types';
+import type { Media, Shot } from '../types';
 import { csvField, shotsToCsv } from './csv';
+import { withMedia } from './media';
 import { parseProjectFile } from './projectFile';
 
 const shot = (data: Partial<Shot>): Shot => ({
@@ -55,5 +56,21 @@ describe('project import', () => {
     const { project } = parseProjectFile('{"project":{"id":"p"},"shots":[]}');
     const original = shot({ title: 'Wide', tags: ['x'], thumbnail: 'data:image/png;base64,AA' });
     expect(parseProjectFile(JSON.stringify({ project, shots: [original] })).shots).toEqual([original]);
+  });
+});
+
+describe('adding media', () => {
+  const media = (type: Media['type'], data: string): Media => ({
+    id: data, type, name: data, size: 1, data, thumbnail: '', width: 0, height: 0, order: 0, tags: [], metadata: {},
+  });
+
+  it('keeps every chosen file in order and uses the first picture as thumbnail', () => {
+    const result = withMedia({ media: [media('video', 'old')], thumbnail: null }, [media('video', 'v'), media('image', 'a'), media('image', 'b')]);
+    expect(result.media.map((m) => [m.data, m.order])).toEqual([['old', 0], ['v', 1], ['a', 2], ['b', 3]]);
+    expect(result.thumbnail).toBe('a');
+  });
+
+  it('keeps the thumbnail that is already set', () => {
+    expect(withMedia({ media: [], thumbnail: 'x' }, [media('image', 'a')]).thumbnail).toBe('x');
   });
 });

@@ -5,6 +5,8 @@ import type { Shot, ShotStatus, ShotType, CameraMovement } from '../../types';
 import { STATUS_COLORS } from '../../types';
 import { useProjectStore } from '../../store/projectStore';
 import { playSound } from '../../utils/sound';
+import { readMediaFiles } from '../../utils/media';
+import { toast } from 'sonner';
 
 const STATUSES: ShotStatus[] = ["Idea", "In Progress", "Review", "Approved", "Final", "Rejected"];
 const SHOT_TYPES: ShotType[] = ["Extreme Wide", "Wide", "Medium Wide", "Medium", "Medium Close-up", "Close-up", "Extreme Close-up", "Insert", "POV", "Over-the-Shoulder", "Two Shot", "Aerial", "Dutch Angle"];
@@ -58,24 +60,21 @@ const ShotRow = ({ shot, index, aspectRatio, onUpdate, onDelete, onDuplicate }: 
   onDuplicate: (id: string) => void;
 }) => {
   const fileRef = useRef<HTMLInputElement>(null);
+  const addMedia = useProjectStore((s) => s.addMedia);
   const primaryMedia = shot.media.find((m) => m.data === shot.thumbnail) || shot.media[0];
 
-  const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (ev) => {
-      const base64 = ev.target?.result as string;
-      const isVideo = file.type.startsWith('video/');
-      const mediaItem = {
-        id: crypto.randomUUID(), type: isVideo ? 'video' as const : 'image' as const,
-        name: file.name, size: file.size, data: base64,
-        thumbnail: isVideo ? '' : base64, width: 0, height: 0, order: shot.media.length, tags: [], metadata: {},
-      };
-      onUpdate(shot.id, { media: [...shot.media, mediaItem], thumbnail: shot.thumbnail || (isVideo ? undefined : base64) });
+  const handleUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.target;
+    const files = Array.from(input.files ?? []);
+    input.value = ''; // so that the same file can be chosen again
+    if (files.length === 0) return;
+    try {
+      await addMedia(shot.id, await readMediaFiles(files));
       playSound('upload');
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      console.error(err);
+      toast.error('Could not read the file');
+    }
   };
 
   return (
