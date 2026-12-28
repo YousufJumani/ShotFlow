@@ -42,9 +42,11 @@ export const StoryboardView = ({ shots, aspectRatio }: Props) => {
 
               {/* Frame */}
               <div className={`${getAspectClass(aspectRatio)} bg-void-elevated border border-void-border rounded-lg overflow-hidden relative`}>
-                {primaryMedia ? (
+                {primaryMedia?.type === 'video' ? (
+                  <video src={primaryMedia.data} className="w-full h-full object-cover" muted preload="metadata" />
+                ) : primaryMedia ? (
                   <img
-                    src={primaryMedia.type === 'image' ? (primaryMedia.data || shot.thumbnail || '') : (primaryMedia.thumbnail || '')}
+                    src={primaryMedia.data || shot.thumbnail || ''}
                     alt={shot.title}
                     className="w-full h-full object-cover"
                     loading="lazy"
