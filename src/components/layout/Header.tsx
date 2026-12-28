@@ -64,7 +64,7 @@ export const Header = () => {
   };
 
   const handleRestore = async (versionId: string) => {
-    if (confirm('Restore this version? Current state will be replaced.')) {
+    if (confirm('Restore this version? Your current state is saved in the version history first.')) {
       await useProjectStore.getState().restoreVersion(versionId);
       if (activeProjectId) await useProjectStore.getState().loadShots(activeProjectId);
       toast.success('Version restored');
