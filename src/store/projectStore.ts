@@ -275,6 +275,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   restoreVersion: async (versionId) => {
     const version = await db.versions.get(versionId);
     if (!version) return;
+    await get().saveVersion(version.projectId, 'Before restore');
     const { project, shots } = JSON.parse(version.snapshot) as {
       project: Project;
       shots: Shot[];
