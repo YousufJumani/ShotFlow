@@ -115,7 +115,6 @@ export const ShotCard = memo(({ shot, isSelected, onOpen, aspectRatio = '16:9' }
   const primaryMedia = shot.media.find((m) => m.data === shot.thumbnail) || shot.media[0];
   const imageCount = shot.media.filter((m) => m.type === 'image').length;
   const videoCount = shot.media.filter((m) => m.type === 'video').length;
-  const fps = 24;
 
   const removeMedia = (mediaId: string) => {
     const updated = shot.media.filter((m) => m.id !== mediaId);
@@ -266,7 +265,7 @@ export const ShotCard = memo(({ shot, isSelected, onOpen, aspectRatio = '16:9' }
             value={shot.duration}
             onChange={(e) => {
               const dur = Math.max(0.5, Number(e.target.value));
-              updateShot(shot.id, { duration: dur, durationFrames: Math.round(dur * fps) });
+              updateShot(shot.id, { duration: dur });
             }}
             className="void-timecode text-[11px] w-12 text-right bg-transparent outline-none"
             min={0.5}

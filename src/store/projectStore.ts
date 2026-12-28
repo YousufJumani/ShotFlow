@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/db';
 import type { Project, Shot, Version, Asset } from '../types';
 import { DEFAULT_PROJECT_SETTINGS, DEFAULT_SHOT } from '../types';
+import { toFrames } from '../utils/frames';
 
 // ─── Project Store ──────────────────────────────────────────────────────────
 
@@ -81,8 +82,15 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
   updateProject: async (id, updates) => {
     const patched = { ...updates, updatedAt: Date.now() };
     await db.projects.update(id, patched);
+    const { fps } = updates;
+    if (fps) {
+      await db.shots.where('projectId').equals(id).modify((shot) => { shot.durationFrames = toFrames(shot.duration, fps); });
+    }
     set((s) => ({
       projects: s.projects.map((p) => (p.id === id ? { ...p, ...patched } : p)),
+      shots: fps
+        ? s.shots.map((sh) => (sh.projectId === id ? { ...sh, durationFrames: toFrames(sh.duration, fps) } : sh))
+        : s.shots,
     }));
   },
 
@@ -151,7 +159,7 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
       projectId,
       order,
       title: data.title || `Shot ${order + 1}`,
-      durationFrames: Math.round((data.duration ?? DEFAULT_SHOT.duration) * fps),
+      durationFrames: toFrames(data.duration ?? DEFAULT_SHOT.duration, fps),
       createdAt: now,
       updatedAt: now,
     };
@@ -163,6 +171,11 @@ export const useProjectStore = create<ProjectStore>((set, get) => ({
 
   updateShot: async (shotId, updates) => {
     const patched = { ...updates, updatedAt: Date.now() };
+    if (updates.duration !== undefined) {
+      const { shots, projects } = get();
+      const projectId = shots.find((s) => s.id === shotId)?.projectId;
+      patched.durationFrames = toFrames(updates.duration, projects.find((p) => p.id === projectId)?.fps ?? 24);
+    }
     await db.shots.update(shotId, patched);
     set((s) => ({
       shots: s.shots.map((sh) => (sh.id === shotId ? { ...sh, ...patched } : sh)),
